@@ -1,0 +1,75 @@
+# the second medley: the start of songs 11 to 20, for a listen (noel1/build/host/medley2.wav)
+wait 400
+turn PRESET 10
+expect song 10
+wav medley2.wav
+tap PLAY
+wait 6500
+expect song 10
+expect playing 1
+wait 6500
+shot song11.png
+tap OCT+
+wait 6500
+expect song 11
+expect playing 1
+wait 6500
+shot song12.png
+tap OCT+
+turn K1 1
+wait 6500
+expect song 12
+expect playing 1
+wait 6500
+shot song13.png
+tap OCT+
+wait 6500
+expect song 13
+expect playing 1
+wait 6500
+shot song14.png
+tap OCT+
+turn K1 1
+wait 6500
+expect song 14
+expect playing 1
+wait 6500
+shot song15.png
+tap OCT+
+wait 6500
+expect song 15
+expect playing 1
+wait 6500
+shot song16.png
+tap OCT+
+turn K1 1
+wait 6500
+expect song 16
+expect playing 1
+wait 6500
+shot song17.png
+tap OCT+
+wait 6500
+expect song 17
+expect playing 1
+wait 6500
+shot song18.png
+tap OCT+
+turn K1 1
+wait 6500
+expect song 18
+expect playing 1
+wait 6500
+shot song19.png
+tap OCT+
+wait 6500
+expect song 19
+expect playing 1
+wait 6500
+shot song20.png
+tap PLAY
+wait 2500
+wavstop
+# after the last song comes the first
+tap OCT+
+expect song 0

@@ -6,9 +6,9 @@ usb_product = "NOEL-1 FM-1"
 o2 = ["dsp/noel_dsp.c"]        # the sound engine, compiled apart at -O2
 words = "words.tsv"
 # the site and firmware.json (only needed for a release build: tools/build.py noel1 --release X.Y)
-tagline = "ten Christmas carols to play and play along"
+tagline = "twenty Christmas carols to play and play along"
 licence = "MPL-2.0"
-description = "A Christmas song player: ten public-domain carols with melody and accompaniment, in five sounds (music box, e-piano, bells, organ, chiptune), with tempo, key and echo. The melody lights up on the keys, so you can play along. Snow falls on the screen."
+description = "A Christmas song player: twenty public-domain carols with melody and accompaniment, in five sounds (music box, e-piano, bells, organ, chiptune), with tempo, key and echo. The melody lights up on the keys, so you can play along. Snow falls on the screen."
 tags = ["fm", "arranger"]
 author = "fabianv78"
 repo = "https://github.com/fabianv78/noel1"

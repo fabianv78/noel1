@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""NOEL-1's songs: ten public-domain Christmas melodies with their chords, written out here and turned into
+"""NOEL-1's songs: twenty public-domain Christmas melodies with their chords, written out here and turned into
 noel1/songs.h (python3 noel1/tools/songs.py). Every melody is a traditional tune or was published before 1929;
 the chords and the accompaniment are NOEL-1's own simple arrangement.
 
@@ -195,6 +195,118 @@ MK_C = "C:4 F:2 C:2 F:2 C:2 G7:2 C:2 C:2 F:2 C:2 G7:2 C:2 F:2 C:2 G7:2 C:4 F:2 C
 song(("Morgen kommt der", "Weihnachtsmann"), "French folk tune, 1761", 112, 4,
      MK + MK + "C4:4",
      " ".join([MK_C, MK_C, "C:4"]))
+
+
+# 11 ------------------------------------------------------------------------------------------------------------
+FN_A = """D4:1.5 E4:.5 F#4:.5 G4:.5 | A4:2 B4:.5 C#5:.5 | D5:1 C#5:1 B4:1 | A4:2 B4:.5 C#5:.5 |
+D5:1 C#5:1 B4:1 | A4:1 B4:1 C#5:1 | D5:1 A4:1 G4:1 | F#4:2 F#4:.5 E4:.5 |"""
+FN = FN_A + FN_A + """D4:1.5 E4:.5 F#4:.5 G4:.5 | A4:2 D5:.5 C#5:.5 | B4:2 B4:1 | A4:3 |
+D5:1 C#5:1 B4:1 | A4:1 B4:1 C#5:1 | D5:1 A4:1 G4:1 |"""
+FN_AC = "D:3 D:3 D:1 A:1 G:1 D:3 D:1 A:1 G:1 D:1 G:1 A:1 D:2 A7:1 D:3"
+FN_C = " ".join([FN_AC, FN_AC, "D:3 D:3 G:3 D:3 D:1 A:1 G:1 D:1 G:1 A:1 D:2 A7:1"])
+song(("The First Noel", ""), "English traditional", 100, 3,
+     "F#4:.5 E4:.5 |" + FN + "F#4:2 F#4:.5 E4:.5 |" + FN + "F#4:3",
+     " ".join(["D:1", FN_C, "D:3", FN_C, "D:3"]))
+
+# 12 ------------------------------------------------------------------------------------------------------------
+GR_A = "E4:1 B4:1 B4:1 A4:1 | G4:1 F#4:1 E4:1 D4:1 | E4:1 F#4:1 G4:1 A4:1 |"
+GR = (GR_A + "B4:3 E4:1 |" + GR_A + """B4:3 B4:1 | C5:1 A4:1 B4:1 C5:1 | D5:1 E5:1 B4:1 A4:1 |
+G4:1 E4:1 F#4:1 G4:1 | A4:2 G4:1 A4:1 | B4:2 C5:1 B4:1 | B4:1 A4:1 G4:1 F#4:1 | E4:2 G4:.5 F#4:.5 E4:1 |
+A4:2 G4:1 A4:1 | B4:1 C5:1 D5:1 E5:1 | B4:1 A4:1 G4:1 F#4:1 |""")
+GR_AC = "Em:4 Em:3 D:1 C:2 Am:2"
+GR_C = " ".join([GR_AC, "B7:3 Em:1", GR_AC, "B7:4 Am:4 G:4 Em:4 D:4 G:4 Em:2 B7:2 Em:4 D:4 G:4 Em:2 B7:2"])
+song(("God Rest Ye Merry", "Gentlemen"), "English traditional", 138, 4,
+     "E4:1 |" + GR + "E4:3 E4:1 |" + GR + "E4:4",
+     " ".join(["Em:1", GR_C, "Em:4", GR_C, "Em:4"]))
+
+# 13 ------------------------------------------------------------------------------------------------------------
+AM_A = "C5:1.5 Bb4:.5 A4:1 | A4:1.5 G4:.5 F4:1 | F4:1 E4:1 D4:1 | C4:2 C4:1 |"
+AM = (AM_A + "C4:1.5 D4:.5 C4:1 | C4:1 G4:1 E4:1 | D4:1 C4:1 F4:1 | A4:2 C5:1 |" + AM_A +
+      "Bb4:1.5 A4:.5 G4:1 | A4:1 G4:1 F4:1 | G4:1 D4:1 E4:1 |")
+AM_AC = "F:3 F:3 Bb:3 F:3"
+AM_C = " ".join([AM_AC, "C7:3 C7:3 C7:2 F:1 F:3", AM_AC, "C7:3 F:3 Gm:2 C7:1"])
+song(("Away in a Manger", ""), "James R. Murray, 1887", 96, 3,
+     "C5:1 |" + AM + "F4:2 C5:1 |" + AM + "F4:3",
+     " ".join(["F:1", AM_C, "F:3", AM_C, "F:3"]))
+
+# 14 ------------------------------------------------------------------------------------------------------------
+WC_A = "G4:2 A4:1 | B4:1.5 C#5:.5 B4:1 | A4:2 F#4:1 | D4:1.5 E4:.5 F#4:1 |"
+WC_B = "D5:3 | D5:1.5 C#5:.5 B4:1 | A4:2 F#4:1 | D4:1.5 E4:.5 F#4:1 |"
+WC_H = "G4:2 E4:1 | E4:1.5 D#4:.5 E4:1 | F#4:2 D#4:1 |"
+WC_E = "G4:1.5 F#4:.5 E4:1 | D#4:1.5 C#4:.5 D#4:1 | E4:3 |"
+WC = WC_A + WC_H + "B3:2 E4:1 |" + WC_A + WC_E + "E4:3 |" + WC_B + WC_H + "B3:3 |" + WC_B + WC_E
+WC_AC, WC_BC = "Em:3 Em:3 D:3 D:3", "G:3 G:3 D:3 D:3"
+WC_HC, WC_EC = "Em:3 Em:3 B7:3 B7:3", "Em:3 B7:3 Em:3"
+WC_C = " ".join([WC_AC, WC_HC, WC_AC, WC_EC, "Em:3", WC_BC, WC_HC, WC_BC, WC_EC])
+song(("What Child Is This", "Greensleeves"), "English, 16th century", 126, 3,
+     "E4:1 |" + WC + "E4:2 E4:1 |" + WC + "E4:3",
+     " ".join(["Em:1", WC_C, "Em:3", WC_C, "Em:3"]))
+
+# 15 ------------------------------------------------------------------------------------------------------------
+AH_A = "A4:1 A4:1 A4:1 C5:1 | C5:1.5 Bb4:.5 A4:2 | A4:1 G4:1 A4:1 C5:1 | A4:1.5 G4:.5 F4:2 |"
+AH_G = """C5:2 D5:.5 C5:.5 Bb4:.5 A4:.5 | Bb4:2 C5:.5 Bb4:.5 A4:.5 G4:.5 | A4:2 Bb4:.5 A4:.5 G4:.5 F4:.5 |
+G4:1.5 C4:.5 C4:2 | F4:1 G4:1 A4:1 Bb4:1 | A4:2 G4:2 |"""
+AH = AH_A + AH_A + AH_G + AH_G
+AH_AC = "F:4 C7:2 F:2 F:1 C7:1 F:2 F:1 C7:1 F:2"
+AH_GC = "F:4 Gm:4 F:4 C:4 F:1 C7:1 F:1 Bb:1 F:2 C7:2"
+AH_C = " ".join([AH_AC, AH_AC, AH_GC, AH_GC])
+song(("Angels We Have", "Heard on High"), "French traditional", 116, 4,
+     AH + "F4:4 |" + AH + "F4:4",
+     " ".join([AH_C, "F:4", AH_C, "F:4"]))
+
+# 16 ------------------------------------------------------------------------------------------------------------
+JN_A = """B4:1 B4:1 B4:1 B4:1 | A4:1 A4:1 A4:2 | G4:1 G4:1 G4:1 G4:1 | B4:4 |
+E4:1 E4:1 E4:1 E4:1 | D4:1 D4:1 G4:2 | A4:1 G4:1 A4:1 B4:1 |"""
+JN = JN_A + "A4:4 |" + JN_A
+JN_AC = "G:4 D:4 Em:4 Bm:4 C:4 G:4"
+JN_C = " ".join([JN_AC, "Am:4 D7:4", JN_AC, "D7:4"])
+song(("Jolly Old", "Saint Nicholas"), "American, 19th century", 132, 4,
+     JN + "G4:4 |" + JN + "G4:4",
+     " ".join([JN_C, "G:4", JN_C, "G:4"]))
+
+# 17 ------------------------------------------------------------------------------------------------------------
+TK_A = "B4:2 A4:1 | G4:2 E4:1 | F#4:1 G4:1 F#4:1 | E4:3 |"
+TK_S = "G4:2 G4:1 | G4:2 D4:1 | G4:2 E4:1 |"
+TK = (TK_A + TK_A + """G4:2 G4:1 | A4:2 A4:1 | B4:2 B4:1 | D5:1 C5:1 B4:1 | A4:1 B4:1 A4:1 | G4:2 F#4:1 |
+E4:3 | F#4:3 |""" + TK_S + "G4:3 |" + TK_S + "G4:3 | G4:2 G4:1 | A4:2 B4:1 | C5:2 B4:1 | A4:2 B4:1 |" + TK_S)
+TK_AC, TK_SC = "Em:3 Em:3 B7:3 Em:3", "G:3 G:3 C:3"
+TK_C = " ".join([TK_AC, TK_AC, "G:3 D:3 G:3 G:3 Am:3 Em:2 B7:1 Em:3 D7:3", TK_SC, "G:3", TK_SC,
+                 "G:3 Em:3 D:3 C:3 D:3", TK_SC])
+song(("We Three Kings", ""), "John H. Hopkins Jr., 1857", 138, 3,
+     TK + "G4:3 |" + TK + "G4:3",
+     " ".join([TK_C, "G:3", TK_C, "G:3"]))
+
+# 18 ------------------------------------------------------------------------------------------------------------
+IK_A = "G4:2 E4:1 G4:1 | G4:2 E4:1 G4:1 | F4:2 D4:1 F4:1 |"
+IK = (IK_A + "E4:3 G4:1 |" + IK_A + """E4:3 E4:1 | D4:2 D4:1 D4:1 | F4:2 F4:1 F4:1 | E4:2 E4:1 E4:1 |
+A4:3 A4:1 | G4:2 G4:1 G4:1 | C5:2 G4:1 E4:1 | G4:2 F4:1 D4:1 |""")
+IK_C = "C:4 C:4 G7:4 C:4 C:4 C:4 G7:4 C:4 G:4 G7:4 C:4 F:4 C:4 C:4 G7:4"
+song(("Ihr Kinderlein,", "kommet"), "J. A. P. Schulz, 1794", 160, 4,
+     "G4:1 |" + IK + "C4:3 G4:1 |" + IK + "C4:4",
+     " ".join(["C:1", IK_C, "C:4", IK_C, "C:4"]))
+
+# 19 ------------------------------------------------------------------------------------------------------------
+DD_A = "G4:1 G4:1 A4:.5 G4:.5 F#4:.5 E4:.5 | D4:3 D4:1 | E4:1 G4:1 G4:1 F#4:1 | G4:2 G4:2 |"
+DD_G = """D5:1.5 C5:.5 B4:.5 C5:.5 D5:.5 B4:.5 | C5:1.5 B4:.5 A4:.5 B4:.5 C5:.5 A4:.5 |
+B4:1.5 A4:.5 G4:.5 A4:.5 B4:.5 G4:.5 | A4:1.5 G4:.5 F#4:.5 G4:.5 A4:.5 F#4:.5 |
+G4:1.5 F#4:.5 E4:.5 F#4:.5 G4:.5 E4:.5 | F#4:1.5 E4:.5 D4:1 D4:1 | E4:1 G4:1 G4:1 F#4:1 |"""
+DD = DD_A + DD_A + DD_G + "G4:2 G4:2 |" + DD_G
+DD_AC = "G:2 D:2 G:4 C:1 G:2 D7:1 G:4"
+DD_GC = "G:4 Am:4 G:4 D:4 Em:4 D:4 C:1 G:2 D7:1"
+DD_C = " ".join([DD_AC, DD_AC, DD_GC, "G:4", DD_GC])
+song(("Ding Dong!", "Merrily on High"), "Thoinot Arbeau, 1589", 144, 4,
+     DD + "G4:2 G4:2 |" + DD + "G4:2 G4:2",
+     " ".join([DD_C, "G:4", DD_C, "G:4"]))
+
+# 20 ------------------------------------------------------------------------------------------------------------
+AL_V = "C5:1.5 A4:.5 A4:1 F4:1 | G4:1.5 F4:.5 G4:1 A4:1 | F4:1.5 D4:.5 D4:1 C4:1 |"
+AL = ("F4:1.5 E4:.5 F4:1 A4:1 | G4:1.5 F4:.5 G4:1 A4:1 | F4:1.5 F4:.5 A4:1 C5:1 | D5:3 D5:1 |" + AL_V +
+      "F4:3 D5:1 | C5:1.5 A4:.5 A4:1 F4:1 | G4:1.5 F4:.5 G4:1 D5:1 | C5:1.5 A4:.5 A4:1 C5:1 | D5:3 D5:1 |" + AL_V)
+AL_VC = "F:4 C7:4 Bb:2 C7:2"
+AL_C = " ".join(["F:4 C7:4 F:4 Bb:4", AL_VC, "F:4 F:4 C7:4 F:4 Bb:4", AL_VC])
+song(("Auld Lang Syne", ""), "Scottish traditional", 104, 4,
+     "C4:1 |" + AL + "F4:3 C4:1 |" + AL + "F4:4",
+     " ".join(["F:1", AL_C, "F:4", AL_C, "F:4"]))
 
 
 def cstr(s):

@@ -3,7 +3,7 @@
  * Part of the unity build (device/unity.c, host/plat_host.c), after the platform: gfx.c and announce.c are in scope.
  *
  *   PLAY            play / stop the song              MASTER     volume
- *   PRESET          the song, 1 .. 10                  ALGO       tempo, 50 .. 150 %
+ *   PRESET          the song, 1 .. 20                  ALGO       tempo, 50 .. 150 %
  *   OCT- / OCT+     the song before / after            K1         SOUND: music box, e-piano, bells, organ, chiptune
  *   SEQ             ONE song, ALL songs, or LOOP one   K2         BACKING: the accompaniment's level
  *   keys            play along (the melody's note      K3         KEY: -6 .. +6 semitones

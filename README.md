@@ -1,6 +1,6 @@
 # NOEL-1
 
-Ten Christmas carols for the M-VAVE FM-1: melody and accompaniment, five sounds, and the melody lights up on the
+Twenty Christmas carols for the M-VAVE FM-1: melody and accompaniment, five sounds, and the melody lights up on the
 keys so you can play along. Snow falls on the screen while it plays. Built on
 [fm1-base](https://github.com/charlesvestal/fm1-base) (Charles Vestal), on
 [felucca-bsp](https://github.com/hugelton/felucca-bsp) (Leo Kuroshita). Made with help from Claude.
@@ -21,8 +21,18 @@ keys so you can play along. Snow falls on the screen while it plays. Built on
 | 8 | Hark! The Herald Angels Sing | Felix Mendelssohn, 1840 |
 | 9 | Good King Wenceslas | Piae Cantiones, 1582 |
 | 10 | Morgen kommt der Weihnachtsmann | French folk tune, 1761 |
+| 11 | The First Noel | English traditional |
+| 12 | God Rest Ye Merry, Gentlemen | English traditional |
+| 13 | Away in a Manger | James R. Murray, 1887 |
+| 14 | What Child Is This / Greensleeves | English, 16th century |
+| 15 | Angels We Have Heard on High | French traditional |
+| 16 | Jolly Old Saint Nicholas | American, 19th century |
+| 17 | We Three Kings | John Henry Hopkins Jr., 1857 |
+| 18 | Ihr Kinderlein, kommet | Johann Abraham Peter Schulz, 1794 |
+| 19 | Ding Dong! Merrily on High | Thoinot Arbeau, 1589 |
+| 20 | Auld Lang Syne | Scottish traditional |
 
-All ten melodies are in the public domain. The chords and the accompaniment are NOEL-1's own simple arrangement.
+All twenty melodies are in the public domain. The chords and the accompaniment are NOEL-1's own simple arrangement.
 Each song plays twice through (verse and chorus where it has them).
 
 ## Playing it
@@ -30,7 +40,7 @@ Each song plays twice through (verse and chorus where it has them).
 | Control | What it does |
 | --- | --- |
 | PLAY | play / stop the song |
-| PRESET (turn) | choose the song, 1 to 10 |
+| PRESET (turn) | choose the song, 1 to 20 |
 | OCT- / OCT+ | the song before / after |
 | SEQ | ONE SONG (stops at the end), ALL SONGS (goes on to the next), LOOP (the same song again) |
 | ALGO (turn) | tempo, 50 to 150 % |
