@@ -4,5 +4,6 @@
   "kinds": ["other"],
   "image": "docs/screen.png",
   "color": "#E63C3C",
-  "sounds": "none – all synthesised"
+  "sounds": "none – all synthesised",
+  "verify": "hub-4074b786"
 }
