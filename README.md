@@ -45,10 +45,21 @@ Each song plays twice through (verse and chorus where it has them).
 
 ## Build and install
 
-From the fm1-base directory (with the JieLi toolchain set up, as for GOA-1):
+The build tool is fm1-base's `tools/build.py`. Put this folder next to a checkout of fm1-base, or of
+[GOA-1](https://github.com/fabianv78/goa1), which contains a copy of it; the commands below use `goa1`. Set that
+checkout up once (its submodule, the JieLi toolchain and a Python with Pillow in `.venv`):
 
-    python3 tools/build.py noel1                      # noel1/build/noel1.fwsc, the file to flash
-    python3 tools/build.py noel1 --host               # the host simulator, then:
+    git -C goa1 submodule update --init
+    goa1/tools/setup_toolchain.sh
+
+Then, from the folder that holds both `goa1` and `noel1`:
+
+    goa1/.venv/bin/python goa1/tools/build.py noel1          # noel1/build/noel1.fwsc, the file to flash
+    goa1/.venv/bin/python goa1/tools/fm1_install.py noel1/build/noel1.fwsc     # install it on a connected FM-1
+
+The installer needs `mido` and `python-rtmidi` in that `.venv`. The host simulator and its checks:
+
+    goa1/.venv/bin/python goa1/tools/build.py noel1 --host
     noel1/build/host/noel1_host noel1/tests/basic.txt noel1/build/host
 
 The package identity is `FM-1_6635` ("NOEL" on a phone keypad). Check that it is free on The Firmware Hub before a
@@ -57,8 +68,8 @@ release.
 ## Changing the songs
 
 The songs are written out in `tools/songs.py` as note names and beats (`G4:1.5 A4:.5 G4:1 | E4:3 |`) with a chord line
-under each. Edit it and run `python3 noel1/tools/songs.py`: it checks every bar and writes `songs.h`.
+under each. Edit it and run `python3 tools/songs.py` in this folder: it checks every bar and writes `songs.h`.
 
 ## Licence
 
-MPL-2.0, as fm1-base.
+MPL-2.0, as fm1-base: see `LICENSE`.
