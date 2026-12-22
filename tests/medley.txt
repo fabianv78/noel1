@@ -1,0 +1,44 @@
+# a medley: the start of every song, for a listen (noel1/build/host/medley.wav)
+wait 400
+wav medley.wav
+tap PLAY
+wait 13000
+shot song1.png
+tap OCT+
+wait 13000
+shot song2.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song3.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song4.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song5.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song6.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song7.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song8.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song9.png
+tap OCT+
+turn K1 1
+wait 13000
+shot song10.png
+tap PLAY
+wait 2500
+wavstop

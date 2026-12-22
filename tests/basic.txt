@@ -1,0 +1,62 @@
+# NOEL-1 in the host simulator: tools/build.py noel1 --host, then
+#   noel1/build/host/noel1_host noel1/tests/basic.txt noel1/build/host
+wait 600
+shot boot.png
+expect playing 0
+expect song 0
+expect mode 1
+# Jingle Bells: it plays, the melody's notes come on the keys
+tap PLAY
+wait 50
+expect playing 1
+wav jingle.wav
+wait 6000
+shot playing.png
+expect note >50
+# the sounds, while it plays
+turn K1 1
+wait 3000
+expect sound 1
+turn K1 1
+wait 3000
+turn K1 1
+wait 3000
+turn K1 1
+wait 3000
+expect sound 4
+turn K1 1
+wait 100
+expect sound 0
+wavstop
+expect peak_db_min -24
+# the next song with OCT+, still playing; the key and the tempo
+tap OCT+
+wait 100
+expect song 1
+expect playing 1
+turn K3 2
+expect key 2
+turn ALGO -2
+expect tempo 90
+wait 3000
+shot silent_night.png
+# stop, the song before
+tap PLAY
+wait 60
+expect playing 0
+tap OCT-
+expect song 0
+# play along: a key sounds while held
+peakreset
+key 12 down 100
+wait 400
+key 12 up
+expect peak_db_max >-40
+# save, reboot, it comes back
+tap SAVE
+wait 60
+expect dirty 0
+reboot
+wait 600
+expect key 2
+expect tempo 90

@@ -1,0 +1,64 @@
+# NOEL-1
+
+Ten Christmas carols for the M-VAVE FM-1: melody and accompaniment, five sounds, and the melody lights up on the
+keys so you can play along. Snow falls on the screen while it plays. Built on
+[fm1-base](https://github.com/charlesvestal/fm1-base) (Charles Vestal), on
+[felucca-bsp](https://github.com/hugelton/felucca-bsp) (Leo Kuroshita). Made with help from Claude.
+
+![NOEL-1 playing Jingle Bells](docs/screen.png)
+
+## The songs
+
+| # | Song | Melody |
+| --- | --- | --- |
+| 1 | Jingle Bells | James Lord Pierpont, 1857 |
+| 2 | Silent Night / Stille Nacht | Franz Xaver Gruber, 1818 |
+| 3 | O Tannenbaum / O Christmas Tree | German folk tune (words 1824) |
+| 4 | We Wish You a Merry Christmas | English traditional |
+| 5 | Deck the Halls | Welsh traditional |
+| 6 | Joy to the World | arr. Lowell Mason, 1839 |
+| 7 | O Come, All Ye Faithful | John Francis Wade, c. 1751 |
+| 8 | Hark! The Herald Angels Sing | Felix Mendelssohn, 1840 |
+| 9 | Good King Wenceslas | Piae Cantiones, 1582 |
+| 10 | Morgen kommt der Weihnachtsmann | French folk tune, 1761 |
+
+All ten melodies are in the public domain. The chords and the accompaniment are NOEL-1's own simple arrangement.
+Each song plays twice through (verse and chorus where it has them).
+
+## Playing it
+
+| Control | What it does |
+| --- | --- |
+| PLAY | play / stop the song |
+| PRESET (turn) | choose the song, 1 to 10 |
+| OCT- / OCT+ | the song before / after |
+| SEQ | ONE SONG (stops at the end), ALL SONGS (goes on to the next), LOOP (the same song again) |
+| ALGO (turn) | tempo, 50 to 150 % |
+| K1 SOUND | MUSIC BOX, E-PIANO, BELLS, ORGAN, CHIPTUNE |
+| K2 BACKING | how loud the accompaniment is (0 turns it off: the melody alone) |
+| K3 KEY | move the song up or down, up to 6 semitones |
+| K4 ECHO | the echo |
+| keys | play along in the same sound; the melody's note lights up on the key to press |
+| SAVE | keep the settings (song, sound, tempo, key, ...) for the next start; lit when something changed |
+| HOME | stop |
+| MASTER | volume |
+
+## Build and install
+
+From the fm1-base directory (with the JieLi toolchain set up, as for GOA-1):
+
+    python3 tools/build.py noel1                      # noel1/build/noel1.fwsc, the file to flash
+    python3 tools/build.py noel1 --host               # the host simulator, then:
+    noel1/build/host/noel1_host noel1/tests/basic.txt noel1/build/host
+
+The package identity is `FM-1_6635` ("NOEL" on a phone keypad). Check that it is free on The Firmware Hub before a
+release.
+
+## Changing the songs
+
+The songs are written out in `tools/songs.py` as note names and beats (`G4:1.5 A4:.5 G4:1 | E4:3 |`) with a chord line
+under each. Edit it and run `python3 noel1/tools/songs.py`: it checks every bar and writes `songs.h`.
+
+## Licence
+
+MPL-2.0, as fm1-base.

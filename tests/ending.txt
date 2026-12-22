@@ -1,0 +1,19 @@
+# a song to its end: in ALL SONGS the next one starts; in ONE SONG it stops
+wait 400
+turn PRESET 3
+expect song 3
+turn ALGO 10
+expect tempo 150
+tap PLAY
+wait 30000
+expect song 4
+expect playing 1
+tap SEQ
+tap SEQ
+expect mode 0
+tap OCT-
+expect song 3
+wait 29000
+expect playing 0
+expect song 3
+shot the_end.png

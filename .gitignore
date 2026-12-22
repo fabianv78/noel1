@@ -1,0 +1,7 @@
+# Files made by the build
+build/
+web/words/
+
+# Python
+__pycache__/
+*.pyc
