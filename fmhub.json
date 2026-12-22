@@ -1,0 +1,8 @@
+{
+  "what": "NOEL-1 plays twenty Christmas carols with melody and accompaniment. The melody lights up on the keys, so you can play along. Pick one of five sounds, from music box to chiptune, and set the tempo, key and echo while snow falls on the screen. Built on fm1-base with help from Claude.",
+  "author": "fabianv78",
+  "kinds": ["other"],
+  "image": "docs/screen.png",
+  "color": "#E63C3C",
+  "sounds": "none – all synthesised"
+}
