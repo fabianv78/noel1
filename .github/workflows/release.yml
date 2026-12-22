@@ -1,0 +1,21 @@
+# Builds NOEL-1 from this repository on GitHub and signs the package, with The Firmware Hub's shared workflow
+# (https://github.com/zvenson/fm1-build): the hub then shows "Built from source on GitHub".
+#   a version tag (git tag v1.2 && git push origin v1.2): builds, tests, signs and publishes the release
+#   by hand (Actions, release, Run workflow): the same with a development build, and no release
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  build:
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1
+    permissions:
+      contents: write        # the release
+      id-token: write        # the signing certificate
+      attestations: write    # the attestation
+    with:
+      build: if [ "$GITHUB_REF_TYPE" = tag ]; then ./build.sh --release "${GITHUB_REF_NAME#v}"; else ./build.sh; fi
+      packages: build/*.fwsc
+      test: ./test.sh

@@ -75,6 +75,22 @@ The installer needs `mido` and `python-rtmidi` in that `.venv`. The host simulat
 The package identity is `FM-1_6635` ("NOEL" on a phone keypad). Check that it is free on The Firmware Hub before a
 release.
 
+`./build.sh` and `./test.sh` in this folder do the same (the package; the simulator with every script in `tests/`).
+When there is no `../goa1`, `build.sh` fetches the commit it names there.
+
+## Releases
+
+GitHub builds the releases from this repository and signs them, with The Firmware Hub's shared workflow
+([fm1-build](https://github.com/zvenson/fm1-build), called by `.github/workflows/release.yml`). A version tag starts it:
+
+    git tag v1.2 && git push origin v1.2
+
+The tests run first; when one fails, there is no release. Don't replace the package by hand afterwards: its signature
+would no longer fit. Anyone can check a package (releases up to 0.2 were built by hand and are not signed):
+
+    gh attestation verify noel1-1.2.fwsc --repo fabianv78/noel1 \
+      --signer-workflow zvenson/fm1-build/.github/workflows/build.yml
+
 ## Changing the songs
 
 The songs are written out in `tools/songs.py` as note names and beats (`G4:1.5 A4:.5 G4:1 | E4:3 |`) with a chord line
