@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""NOEL-1's songs: twenty public-domain Christmas melodies with their chords, written out here and turned into
+"""NOEL-1's songs: thirty-three public-domain Christmas melodies with their chords, written out here and turned into
 noel1/songs.h (python3 noel1/tools/songs.py). Every melody is a traditional tune or was published before 1929;
 the chords and the accompaniment are NOEL-1's own simple arrangement.
 
-Notation: a melody is notes "NAME:BEATS" (G4:1.5, F#4:.5, Bb4:1; R a rest), bars between "|". A chord line is
+Notation: a melody is notes "NAME:BEATS" (G4:1.5, F#4:.5, Bb4:1; R a rest; ~ holds the note before), bars between "|". A chord line is
 "CHORD:BEATS" (G, Am, D7). The script checks that every bar but the first (a pickup) and the last is full,
 and that the chords last exactly as long as the melody."""
 import sys
@@ -41,8 +41,11 @@ def melody(text, meter, title):
         for tok in bar:
             name, beats = tok.split(":")
             t = ticks(beats)
-            out.append((note(name), t))
             bt += t
+            if name == "~":                    # the note before goes on, across the bar line
+                out[-1] = (out[-1][0], out[-1][1] + t)
+            else:
+                out.append((note(name), t))
         if 0 < i < len(bars) - 1 and bt != meter * TPB:
             raise SystemExit(f"{title}: bar {i + 1} has {bt / TPB} beats, not {meter}: {' '.join(bar)}")
     for p, _ in out:
@@ -308,9 +311,113 @@ song(("Auld Lang Syne", ""), "Scottish traditional", 104, 4,
      "C4:1 |" + AL + "F4:3 C4:1 |" + AL + "F4:4",
      " ".join(["F:1", AL_C, "F:4", AL_C, "F:4"]))
 
+# 21 ------------------------------------------------------------------------------------------------------------
+# From here on: the German carols, with German titles. 21, 28 are in 6/8, written as an eighth a beat, two bars of three.
+# Five have the tune of a song above (10, 15, 3, 18 and 2).
+SG_W = "G4:1.5 G4:.5 G4:1 | A4:1 A4:1 A4:1 | C5:1.5 Bb4:.5 G4:1 | A4:3 |"
+SG = ("""A4:1.5 A4:.5 A4:1 | A4:1 G4:1 A4:1 | C5:3 | G4:3 | G4:1.5 G4:.5 G4:1 | G4:1 F4:1 G4:1 | A4:3 | ~:2 R:1 |
+C5:1.5 C5:.5 C5:1 | C5:1 A4:1 F4:1 | F5:3 | D5:3 | C5:1.5 D5:.5 C5:1 | C5:1 Bb4:1 G4:1 | F4:3 | ~:2 R:1 |""" +
+      SG_W + SG_W + """C5:1.5 Bb4:.5 A4:1 | A4:1 G4:1 F4:1 | F5:3 | D5:3 | C5:1.5 D5:.5 C5:1 | C5:1 Bb4:1 G4:1 |""")
+SG_WC = "C:3 F:3 Gm:2 C7:1 F:3"
+SG_C = " ".join(["F:6 C:6 C:6 F:6 F:3 F7:3 Bb:6 F:3 C7:3 F:6", SG_WC, SG_WC, "F:3 F7:3 Bb:6 F:3 C7:3"])
+song(("Süßer die Glocken", "nie klingen"), "Volksweise, 1826", 138, 3,
+     SG + "F4:3 | ~:2 R:1 |" + SG + "F4:3 | ~:3",
+     " ".join([SG_C, "F:6", SG_C, "F:6"]))
+
+# 22 ------------------------------------------------------------------------------------------------------------
+OF = """A4:2 B4:2 | A4:1.5 G4:.5 F#4:1 G4:1 | A4:2 B4:2 | A4:1.5 G4:.5 F#4:1 G4:1 | A4:2 A4:2 | B4:2 C#5:1 D5:1 |
+C#5:2 B4:2 | A4:4 | E4:1.5 F#4:.5 E4:1 F#4:1 | G4:1.5 A4:.5 G4:2 | F#4:1.5 G4:.5 F#4:1 G4:1 | A4:1.5 B4:.5 A4:2 |
+D5:1 C#5:1 B4:1 A4:1 | D5:1 B4:1 A4:1 G4:1 | F#4:2 E4:2 |"""
+OF_C = "D:2 G:2 D:4 D:2 G:2 D:4 D:4 G:2 A:1 D:1 A:2 E:2 A:4 A:4 A7:4 D:4 D:4 Bm:4 G:2 A:2 D:2 A7:2"
+song(("O du fröhliche", ""), "Volksweise, Sizilien", 104, 4,
+     OF + "D4:4 |" + OF + "D4:4",
+     " ".join([OF_C, "D:4", OF_C, "D:4"]))
+
+# 23 ------------------------------------------------------------------------------------------------------------
+# (the German words' rhythm: "Ga-ben" is two long notes)
+MD = MK.replace("D4:1 D4:1 C4:2", "D4:2 C4:2")
+song(("Morgen kommt der", "Weihnachtsmann"), "Volksweise, Frankreich", 112, 4,
+     MD + MD + "C4:4",
+     " ".join([MK_C, MK_C, "C:4"]))
+
+# 24 ------------------------------------------------------------------------------------------------------------
+song(("Gloria", "Heil'ge Nacht"), "Volksweise, Frankreich", 116, 4,
+     AH + "F4:4 |" + AH + "F4:4",
+     " ".join([AH_C, "F:4", AH_C, "F:4"]))
+
+# 25 ------------------------------------------------------------------------------------------------------------
+song(("O Tannenbaum", ""), "Volksweise, 16. Jh.", 92, 3,
+     "C4:.5 |" + OT_A + OT_TO_B + OT_B + OT_A + OT_TO_A + OT_A + OT_TO_B + OT_B + OT_A + "G4:1 F4:2",
+     " ".join(["F:.5", OT_AC, "C7:1 F:2", OT_BC, OT_AC, "C7:1 F:2",
+               OT_AC, "C7:1 F:2", OT_BC, OT_AC, "C7:1 F:2"]))
+
+# 26 ------------------------------------------------------------------------------------------------------------
+song(("Ihr Kinderlein", "kommet"), "J. A. P. Schulz, 1794", 160, 4,
+     "G4:1 |" + IK + "C4:3 G4:1 |" + IK + "C4:4",
+     " ".join(["C:1", IK_C, "C:4", IK_C, "C:4"]))
+
+# 27 ------------------------------------------------------------------------------------------------------------
+KG_A = "C5:2 A4:1 Bb4:1 | C5:.5 D5:.5 C5:.5 D5:.5 C5:2 | Bb4:2 G4:1 C5:1 | A4:4 |"
+KG = KG_A + """G4:1 G4:1 A4:1 F4:1 | A4:2 G4:2 | Bb4:1 Bb4:1 C5:1 G4:1 | Bb4:2 A4:2 |
+G4:1 G4:1 A4:1 B4:1 | C5:2 G4:2 | A4:1 D5:1 C5:1 B4:1 | D5:2 C5:2 |"""
+KG_AC = "F:4 F:4 C7:4 F:4"
+KG_C = " ".join([KG_AC, "C7:2 F:2 F:2 C7:2 C7:4 C7:2 F:2 G7:4 C:4 Dm:2 G7:2 G7:2 C7:2", KG_AC])
+song(("Kling, Glöckchen,", "kling"), "Benedikt Widmann, 1884", 132, 4,
+     KG + KG_A + KG + KG_A,
+     " ".join([KG_C, KG_C]))
+
+# 28 ------------------------------------------------------------------------------------------------------------
+LR = """A4:2 A4:1 | G4:1 A4:1 G4:1 | F4:3 | ~:2 R:1 | F4:2 D4:1 | F4:1 E4:1 D4:1 | C4:3 | ~:2 R:1 |
+G4:1 F#4:1 G4:1 | Bb4:1 A4:1 G4:1 | F4:3 | ~:2 R:1 | G4:1.5 D4:.5 D4:1 | E4:1 D4:1 E4:1 |"""
+LR_C = "F:3 C:3 F:6 Bb:6 F:6 C:3 C7:3 Dm:6 Gm:3 C7:3"
+song(("Leise rieselt", "der Schnee"), "Eduard Ebel", 126, 3,
+     LR + "F4:3 | ~:2 R:1 |" + LR + "F4:3 | ~:3",
+     " ".join([LR_C, "F:6", LR_C, "F:6"]))
+
+# 29 ------------------------------------------------------------------------------------------------------------
+AW = """G4:1 E4:.5 G4:.5 C5:.5 A4:.5 | G4:1 E4:.5 G4:.5 A4:.5 G4:.5 | F4:1 D4:1 G4:.5 G4:.5 | E4:1 R:.5 E4:.5 E4:.5 G4:.5 |
+F4:1 D4:.5 F4:.5 F4:.5 A4:.5 | G4:1 E4:.5 E4:.5 E4:.5 G4:.5 | F4:1 D4:1 G4:.5 G4:.5 |"""
+AW_C = "C:2 F:1 C:3 Dm:2 G7:1 C:3 F:2 G7:1 C:3 Dm:2 G7:1"
+AW_P = "C4:.5 C4:.5 E4:.5 |"
+song(("Am Weihnachtsbaum", "die Lichter brennen"), "Volksweise, 19. Jh.", 88, 3,
+     AW_P + AW + ("E4:1 R:.5 " + AW_P + AW) * 3 + "E4:3",
+     " ".join(["C:1.5"] + [AW_C, "C:3"] * 4))
+
+# 30 ------------------------------------------------------------------------------------------------------------
+AJ = """A4:1.5 B4:.5 A4:1 G4:1 | F#4:2 E4:2 | D4:1 E4:.5 F#4:.5 G4:1 F#4:1 | E4:3 R:1 |
+F#4:1 A4:1 B4:1 A4:1 | D5:2 C#5:1 B4:1 | A4:1 G4:.5 F#4:.5 G4:1 A4:1 |"""
+AJ_C = "D:3 A7:1 D:2 A:2 D:2 A7:1 D:1 A:4 D:2 G:1 D:1 G:2 A7:2 D:2 A7:2"
+song(("Alle Jahre wieder", ""), "Friedrich Silcher", 104, 4,
+     (AJ + "F#4:3 R:1 |") * 2 + AJ + "F#4:4",
+     " ".join([AJ_C, "D:4"] * 3))
+
+# 31 ------------------------------------------------------------------------------------------------------------
+VH = """B4:1 A4:1 B4:1 G4:1 | A4:1 B4:1 C5:1 R:.5 C5:.5 | C5:1 G4:1 G4:1 E4:1 | G4:1 F4:1 E4:1 R:.5 E4:.5 |
+A4:1 A4:1 G4:1 B4:1 | C5:1 A4:1 G4:1 R:.5 C5:.5 | B4:1 A4:1 G4:1 G4:1 |"""
+VH_C = "G:1 D:1 G:1 C:1 F:1 G:1 C:2 Am:1 Em:1 G:1 C:1 G:1 Dm:1 Am:2 Am:1 F:1 G:2 Am:1 D:1 G:2 Em:1 F:1 C:1 G:1"
+song(("Vom Himmel hoch,", "da komm ich her"), "Martin Luther, 1539", 96, 4,
+     "C5:.5 |" + (VH + "F4:.5 E4:.5 D4:1 C4:1 R:.5 C5:.5 |") * 2 + VH + "F4:.5 E4:.5 D4:1 C4:2",
+     " ".join(["C:.5"] + [VH_C, "Am:1 G:1 C:2"] * 3))
+
+# 32 ------------------------------------------------------------------------------------------------------------
+ER_A = "C5:1 C5:1 D5:1 C5:1 | C5:2 A4:2 | Bb4:2 A4:1 G4:1 | ~:1 F4:2 E4:1 |"
+ER = ER_A + "F4:2 C5:2 |" + ER_A + "F4:2 R:1 A4:1 | G4:1 E4:1 F4:1 D4:1 | C4:2 R:1 C5:1 |" + ER_A
+ER_AC = "F:2 Bb:1 F:1 C:2 Dm:2 Bb:2 F:1 C:1 Gm:1 Dm:1 F:1 C:1"
+ER_C = " ".join([ER_AC, "F:4", ER_AC, "F:4 Gm:1 Am:1 F:1 G:1 C:4", ER_AC])
+song(("Es ist ein Ros'", "entsprungen"), "Volksweise, 1599", 104, 4,
+     "C5:2 |" + ER + "F4:2 C5:2 |" + ER + "F4:4",
+     " ".join(["F:2", ER_C, "F:4", ER_C, "F:4"]))
+
+# 33 ------------------------------------------------------------------------------------------------------------
+song(("Stille Nacht,", "heilige Nacht"), "Franz Xaver Gruber, 1818", 92, 3,
+     SN + "C4:3 |" + SN + "C4:3",
+     " ".join([SN_C, "C:3", SN_C, "C:3"]))
+
 
 def cstr(s):
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    """A C string, a byte a character (Latin-1, as tools/make_title_font.py's font has them)."""
+    s = s.replace("\\", "\\\\").replace('"', '\\"')
+    return '"' + "".join(c if ord(c) < 127 else f"\\{ord(c):03o}" for c in s) + '"'
 
 
 def main():

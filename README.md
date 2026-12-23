@@ -1,6 +1,6 @@
 # NOEL-1
 
-Twenty Christmas carols for the M-VAVE FM-1: melody and accompaniment, five sounds, and the melody lights up on the
+Thirty-three Christmas carols for the M-VAVE FM-1: melody and accompaniment, five sounds, and the melody lights up on the
 keys so you can play along. Snow falls on the screen while it plays. Built on
 [fm1-base](https://github.com/charlesvestal/fm1-base) (Charles Vestal), on
 [felucca-bsp](https://github.com/hugelton/felucca-bsp) (Leo Kuroshita). Made with help from Claude.
@@ -31,16 +31,29 @@ keys so you can play along. Snow falls on the screen while it plays. Built on
 | 18 | Ihr Kinderlein, kommet | Johann Abraham Peter Schulz, 1794 |
 | 19 | Ding Dong! Merrily on High | Thoinot Arbeau, 1589 |
 | 20 | Auld Lang Syne | Scottish traditional |
+| 21 | Süßer die Glocken nie klingen | German folk tune, 1826 |
+| 22 | O du fröhliche | Sicilian folk tune, before 1788 |
+| 23 | Morgen kommt der Weihnachtsmann | French folk tune, 1761 (the tune of 10) |
+| 24 | Gloria (Heil'ge Nacht auf Engelsschwingen) | French traditional (the tune of 15) |
+| 25 | O Tannenbaum | German folk tune, 16th century (the tune of 3) |
+| 26 | Ihr Kinderlein kommet | Johann Abraham Peter Schulz, 1794 (the tune of 18) |
+| 27 | Kling, Glöckchen, kling | Benedikt Widmann, 1884 |
+| 28 | Leise rieselt der Schnee | Eduard Ebel |
+| 29 | Am Weihnachtsbaum die Lichter brennen | German folk tune, 19th century |
+| 30 | Alle Jahre wieder | Friedrich Silcher |
+| 31 | Vom Himmel hoch, da komm ich her | Martin Luther, 1539 |
+| 32 | Es ist ein Ros' entsprungen | German folk tune, 1599 |
+| 33 | Stille Nacht, heilige Nacht | Franz Xaver Gruber, 1818 (the tune of 2) |
 
-All twenty melodies are in the public domain. The chords and the accompaniment are NOEL-1's own simple arrangement.
-Each song plays twice through (verse and chorus where it has them).
+All the melodies are in the public domain. The chords and the accompaniment are NOEL-1's own simple arrangement.
+Each song plays twice through or more (verse and chorus where it has them).
 
 ## Playing it
 
 | Control | What it does |
 | --- | --- |
 | PLAY | play / stop the song |
-| PRESET (turn) | choose the song, 1 to 20 |
+| PRESET (turn) | choose the song, 1 to 33 |
 | OCT- / OCT+ | the song before / after |
 | SEQ | ONE SONG (stops at the end), ALL SONGS (goes on to the next), LOOP (the same song again) |
 | ALGO (turn) | tempo, 50 to 150 % |

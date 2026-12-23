@@ -1,0 +1,89 @@
+# the third medley: the start of songs 21 to 33, for a listen (medley3.wav)
+wait 400
+turn PRESET 20
+expect song 20
+wav medley3.wav
+tap PLAY
+wait 6500
+expect song 20
+expect playing 1
+wait 6500
+shot song21.png
+tap OCT+
+wait 6500
+expect song 21
+expect playing 1
+wait 6500
+shot song22.png
+tap OCT+
+wait 6500
+expect song 22
+expect playing 1
+wait 6500
+shot song23.png
+tap OCT+
+wait 6500
+expect song 23
+expect playing 1
+wait 6500
+shot song24.png
+tap OCT+
+wait 6500
+expect song 24
+expect playing 1
+wait 6500
+shot song25.png
+tap OCT+
+wait 6500
+expect song 25
+expect playing 1
+wait 6500
+shot song26.png
+tap OCT+
+wait 6500
+expect song 26
+expect playing 1
+wait 6500
+shot song27.png
+tap OCT+
+wait 6500
+expect song 27
+expect playing 1
+wait 6500
+shot song28.png
+tap OCT+
+wait 6500
+expect song 28
+expect playing 1
+wait 6500
+shot song29.png
+tap OCT+
+wait 6500
+expect song 29
+expect playing 1
+wait 6500
+shot song30.png
+tap OCT+
+wait 6500
+expect song 30
+expect playing 1
+wait 6500
+shot song31.png
+tap OCT+
+wait 6500
+expect song 31
+expect playing 1
+wait 6500
+shot song32.png
+tap OCT+
+wait 6500
+expect song 32
+expect playing 1
+wait 6500
+shot song33.png
+tap PLAY
+wait 2500
+wavstop
+# after the last song comes the first
+tap OCT+
+expect song 0

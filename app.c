@@ -3,7 +3,7 @@
  * Part of the unity build (device/unity.c, host/plat_host.c), after the platform: gfx.c and announce.c are in scope.
  *
  *   PLAY            play / stop the song              MASTER     volume
- *   PRESET          the song, 1 .. 20                  ALGO       tempo, 50 .. 150 %
+ *   PRESET          the song, 1 .. 33                  ALGO       tempo, 50 .. 150 %
  *   OCT- / OCT+     the song before / after            K1         SOUND: music box, e-piano, bells, organ, chiptune
  *   SEQ             ONE song, ALL songs, or LOOP one   K2         BACKING: the accompaniment's level
  *   keys            play along (the melody's note      K3         KEY: -6 .. +6 semitones
@@ -13,6 +13,7 @@
 #include "fastmath.h"
 #include "dsp/noel_dsp.h"
 #include "songs.h"
+#include "title_font.h"                  /* made by tools/make_title_font.py */
 
 /* --------------------------------------------------------------- settings --- */
 enum { M_ONE, M_ALL, M_LOOP, NMODES };
@@ -150,6 +151,24 @@ static uint32_t rnd(void)
     return ui.seed >> 8;
 }
 
+/* add a title to a text for the screen reader, which takes plain ASCII: the umlauts as two letters */
+static void say_cat(char *t, const char *s, uint32_t cap)
+{
+    uint32_t n = 0;
+    while (t[n])
+        n++;
+    for (; *s && n + 3u < cap; s++) {
+        uint8_t c = (uint8_t)*s;
+        if (c < 127u) {
+            t[n++] = (char)c;
+            continue;
+        }
+        t[n++] = c == 0xE4u ? 'a' : c == 0xF6u ? 'o' : c == 0xFCu ? 'u' : 's';    /* ae, oe, ue, ss */
+        t[n++] = c == 0xDFu ? 's' : 'e';
+    }
+    t[n] = 0;
+}
+
 void app_say(const char *a, const char *b)
 {
     uint32_t i;
@@ -164,10 +183,10 @@ void app_say(const char *a, const char *b)
     ui.r_head = 1;
     if (ann_on()) {
         t[0] = 0;
-        text_cat(t, ui.msg[0]);
+        say_cat(t, ui.msg[0], sizeof t);
         if (ui.msg[1][0]) {
             text_cat(t, " ");
-            text_cat(t, ui.msg[1]);
+            say_cat(t, ui.msg[1], sizeof t);
         }
         ann_say(t, 0, ANN_NOW);
     }
@@ -337,7 +356,7 @@ static void draw_head(void)
     cv_begin(240, 30, C_BLACK);
     if (plat_ms() < ui.msg_until) {
         x = cv_text(8, 6, &FONT_B, ui.msg[0], C_WHITE);
-        cv_text(x + 8, 6, &FONT_B, ui.msg[1], C_HI);
+        cv_text(x + 8, 6, &FONT_TITLE, ui.msg[1], C_HI);
     } else {
         char nn[8];
         t[0] = 0;
@@ -426,9 +445,9 @@ static void draw_scene(void)
     cv_rect(0, SH - 12, 240, 12, GROUND);   /* the ground, a little uneven */
     for (x = 0; x < 240; x += 6)
         cv_rect(x, SH - 13 - (int32_t)((x * 7 / 6) % 3), 6, 2, GROUND);
-    cv_text(10, 6, &FONT_B, s->title, C_WHITE);
+    cv_text(10, 6, &FONT_TITLE, s->title, C_WHITE);
     if (s->title2[0])
-        cv_text(10, 26, &FONT_B, s->title2, C_WHITE);
+        cv_text(10, 26, &FONT_TITLE, s->title2, C_WHITE);
     cv_text(10, s->title2[0] ? 48 : 28, &FONT_XS, s->credit, RGB(150, 165, 200));
     /* how far: a bar and the time */
     tot = song_secs(s->ticks);
@@ -503,7 +522,7 @@ static void speak(void)
     if (ann_on() && ann_where()) {
         t[0] = 0;
         text_cat(t, APP_NAME ". ");
-        text_cat(t, cur_song()->title);
+        say_cat(t, cur_song()->title, sizeof t);
         text_cat(t, noel.playing ? ". PLAYING" : ". STOPPED");
         ann_say(t, 0, ANN_NOW);
     }

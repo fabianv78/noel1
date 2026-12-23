@@ -70,6 +70,3 @@ shot song20.png
 tap PLAY
 wait 2500
 wavstop
-# after the last song comes the first
-tap OCT+
-expect song 0
