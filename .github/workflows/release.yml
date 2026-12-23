@@ -16,6 +16,6 @@ jobs:
       id-token: write        # the signing certificate
       attestations: write    # the attestation
     with:
-      build: if [ "$GITHUB_REF_TYPE" = tag ]; then ./build.sh --release "${GITHUB_REF_NAME#v}"; else ./build.sh; fi
-      packages: build/*.fwsc
+      build: if [ "$GITHUB_REF_TYPE" = tag ]; then ./build.sh --release "${GITHUB_REF_NAME#v}"; else ./build.sh; fi; cp build/*.fwsc .
+      packages: "*.fwsc"     # in the top folder, so that SHA256SUMS names them without build/
       test: ./test.sh
