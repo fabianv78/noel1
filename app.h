@@ -6,7 +6,7 @@
 #include "plat.h"
 
 #define APP_NAME "NOEL-1"
-#define APP_TAGLINE "TWENTY CHRISTMAS CAROLS"
+#define APP_TAGLINE "THIRTY-THREE CHRISTMAS CAROLS"
 #define APP_SPLASH_RGB RGB(230, 60, 60)
 #define APP_PALETTE 3u                   /* gfx.c PALETTES: 3 red */
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
