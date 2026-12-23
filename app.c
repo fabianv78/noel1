@@ -8,6 +8,7 @@
  *   SEQ             ONE song, ALL songs, or LOOP one   K2         BACKING: the accompaniment's level
  *   keys            play along (the melody's note      K3         KEY: -6 .. +6 semitones
  *                   lights up on the keys)             K4         ECHO
+ *   REC             the song from the beginning        ARP        the same after a count-in: 3, 2, 1
  *   SAVE            keep the settings                  HOME       stop
  */
 #include "fastmath.h"
@@ -200,11 +201,15 @@ static uint32_t song_secs(uint32_t ticks)
     return (uint32_t)((float)ticks * 60.0f / (bpm * (float)SONG_TPB));
 }
 
-static void play(int on)
+enum { P_STOP, P_NOW, P_COUNT };         /* P_COUNT: after the count-in */
+static void play(int how)
 {
-    if (on) {
+    if (how != P_STOP) {
         noel.song = set.song;
-        noel_start();
+        if (how == P_COUNT)
+            noel_start_count();
+        else
+            noel_start();
     } else {
         noel_stop();
     }
@@ -219,8 +224,8 @@ static void song_to(int32_t s, int keep_playing)
         s += NSONGS;
     set.song = (uint8_t)s;
     int_text(s + 1, t);
-    if (keep_playing)
-        play(1);
+    if (keep_playing)                    /* (in the count-in: the new song gets its own) */
+        play(noel.count ? P_COUNT : P_NOW);
     ui.r_head = ui.r_scene = 1;
     if (ann_on())
         app_say("SONG", SONGS[s].title);
@@ -271,6 +276,14 @@ static void input(void)
     if (pressed >> B_PLAY & 1u) {
         play(!noel.playing);
         app_say(noel.playing ? "STOP" : "PLAY", noel.playing ? "" : cur_song()->title);
+    }
+    if (pressed >> B_REC & 1u) {
+        play(P_NOW);
+        app_say("RESTART", cur_song()->title);
+    }
+    if (pressed >> B_ARP & 1u) {
+        play(P_COUNT);
+        app_say("COUNT-IN", cur_song()->title);
     }
     if (pressed >> B_HOME & 1u && noel.playing) {
         play(0);
@@ -330,6 +343,8 @@ static void lights(void)
     int32_t n = noel.mel_note;
     if (set.mode != M_ONE)
         lit |= 1u << B_SEQ;
+    if (noel.count)
+        lit |= 1u << B_ARP;
     if (dirty())
         lit |= 1u << B_SAVE;
     if (noel.playing && (noel.beat & 1u))
@@ -463,10 +478,16 @@ static void draw_scene(void)
         text_cat(t, " / ");
         text_cat(t, b);
     }
-    cv_text(10, 72, &FONT_XS, t, noel.playing ? C_WHITE : RGB(150, 165, 200));
-    w = 150;
-    cv_rect(10, 92, w, 3, RGB(40, 52, 90));
-    cv_rect(10, 92, tot ? (int32_t)(el * (uint32_t)w / tot) : 0, 3, C_HI);
+    if (noel.count) {                    /* the count-in, big, in their place */
+        int_text(noel.count, t);
+        x = cv_text(10, 66, &FONT_L, t, GOLD);
+        cv_text(x + 10, 76, &FONT_B, "GET READY", C_WHITE);
+    } else {
+        cv_text(10, 72, &FONT_XS, t, noel.playing ? C_WHITE : RGB(150, 165, 200));
+        w = 150;
+        cv_rect(10, 92, w, 3, RGB(40, 52, 90));
+        cv_rect(10, 92, tot ? (int32_t)(el * (uint32_t)w / tot) : 0, 3, C_HI);
+    }
     for (i = 0; i < NFLAKES; i++) {      /* the snow in front */
         if (ui.fl[i].sz == 2u && ui.fl[i].y >= 0)
             cv_rect(ui.fl[i].x / 16, ui.fl[i].y / 16, 2, 2, SNOW);
@@ -512,7 +533,7 @@ static void draw_ctl(void)
             cv_rect(x + 2, 56, wv, 4, lit ? C_WHITE : C_HI);
         }
     }
-    cv_text(8, 70, &FONT_XS, "PRESET: SONG   SEQ: MODE   KEYS: PLAY", C_DIM);
+    cv_text(8, 70, &FONT_XS, "REC: RESTART   ARP: COUNT-IN   SEQ: MODE", C_DIM);
     cv_blit(0, 150);
 }
 
@@ -615,6 +636,8 @@ int app_expect(const char *what, int *got)
 {
     if (!strcmp(what, "playing"))
         *got = noel.playing;
+    else if (!strcmp(what, "count"))
+        *got = noel.count;
     else if (!strcmp(what, "song"))
         *got = set.song;
     else if (!strcmp(what, "sound"))

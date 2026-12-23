@@ -53,6 +53,8 @@ Each song plays twice through or more (verse and chorus where it has them).
 | Control | What it does |
 | --- | --- |
 | PLAY | play / stop the song |
+| REC | start the song from the beginning |
+| ARP | the same after a three-second count-in (3, 2, 1), to sing along: it gives the first note, and its key lights up |
 | PRESET (turn) | choose the song, 1 to 33 |
 | OCT- / OCT+ | the song before / after |
 | SEQ | ONE SONG (stops at the end), ALL SONGS (goes on to the next), LOOP (the same song again) |

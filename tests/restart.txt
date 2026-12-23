@@ -1,0 +1,68 @@
+# REC: the song from the beginning; ARP: the same after a count-in of three seconds
+wait 600
+expect playing 0
+# REC starts a stopped song, and a playing one again
+tap REC
+wait 3000
+expect playing 1
+expect count 0
+expect tick >40
+tap REC
+wait 200
+expect playing 1
+expect tick <12
+# ARP while it plays: 3, 2, 1 with the first note's key lit, the song waiting at its beginning
+wait 3000
+peakreset
+tap ARP
+wait 400
+expect playing 1
+expect count 3
+expect tick 0
+expect note 62
+shot count3.png
+expect peak_db_max >-40
+wait 1000
+expect count 2
+wait 1000
+expect count 1
+expect tick 0
+wait 1000
+expect count 0
+expect playing 1
+expect tick >0
+expect tick <24
+# another song in the count-in: it gets a count-in of its own
+tap ARP
+wait 1500
+expect count 2
+tap OCT+
+wait 300
+expect song 1
+expect count 3
+# PLAY stops the count-in, and the song doesn't start later
+tap PLAY
+wait 100
+expect playing 0
+expect count 0
+wait 3500
+expect playing 0
+# so does HOME; REC cuts it short
+tap ARP
+wait 500
+tap HOME
+wait 100
+expect playing 0
+tap ARP
+wait 500
+expect count 3
+tap REC
+wait 100
+expect count 0
+expect playing 1
+expect tick >0
+# a long title
+turn PRESET 22
+tap ARP
+wait 1500
+shot count_long.png

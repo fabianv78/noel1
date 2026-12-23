@@ -26,6 +26,7 @@ typedef struct {
     volatile int8_t key;          /* -6 .. +6 semitones */
     /* the render writes these, the UI reads them */
     volatile uint8_t playing;
+    volatile uint8_t count;       /* the count-in: 3, 2, 1, then 0 while the song itself plays */
     volatile uint8_t ended;       /* set when a song plays to its end (the UI clears it) */
     volatile int16_t mel_note;    /* the melody's sounding note (transposed), -1 none */
     volatile uint32_t tick;       /* the song's position, ticks */
@@ -36,6 +37,7 @@ extern noel_t noel;
 
 void noel_init(void);
 void noel_start(void);            /* from the top of noel.song */
+void noel_start_count(void);      /* the same after a count-in of three seconds */
 void noel_stop(void);
 void noel_key(int32_t note, int on);   /* a key played live, in the melody's sound */
 void noel_render(int32_t *lr, uint32_t n, float gain);

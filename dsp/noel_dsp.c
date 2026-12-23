@@ -57,7 +57,9 @@ static struct {
     uint32_t tick, mi, ci, mel_next, chd_next, end;
     float tick_pos;
     uint8_t chord;                /* kind << 4 | root, the chord now */
-    uint8_t start_req, stop_req, running;
+    volatile uint8_t start_req, stop_req;   /* start_req: 1 at once, 2 after the count-in */
+    uint8_t running;
+    uint32_t count;               /* samples left of the count-in */
     int32_t mel_voice;
 } pl;
 
@@ -86,6 +88,7 @@ void noel_init(void)
 }
 
 void noel_start(void) { pl.start_req = 1; }
+void noel_start_count(void) { pl.start_req = 2; }
 void noel_stop(void) { pl.stop_req = 1; }
 
 void noel_key(int32_t note, int on)
@@ -258,6 +261,28 @@ static void song_tick(void)
     noel.tick = pl.tick;
 }
 
+/* one sample of the count-in: on each second the melody's first note, short, to find the pitch by. Its key stays lit */
+#define COUNT_S 3u
+#define COUNT_FS 44118u           /* a second, samples */
+static void count_tick(void)
+{
+    uint32_t in = pl.count % COUNT_FS, i = 0;
+    if (in == 0u) {
+        while (i + 1u < pl.s->nmel && !pl.s->mel[i].note)
+            i++;
+        noel.count = (uint8_t)(pl.count / COUNT_FS);
+        noel.mel_note = (int16_t)((int32_t)pl.s->mel[i].note + noel.key);
+        pl.mel_voice = note_on(noel.mel_note + SOUND[noel.sound % NSOUNDS].oct, 0.6f, -1, R_MEL, 0.0f);
+    } else if (in == COUNT_FS * 3u / 4u) {
+        release(pl.mel_voice);
+        pl.mel_voice = -1;
+    }
+    if (--pl.count == 0u) {
+        noel.count = 0;
+        noel.mel_note = -1;
+    }
+}
+
 static inline float square(float ph, float dt)   /* polyBLEP */
 {
     float t = ph - fm_floorf(ph), y = t < 0.5f ? 1.0f : -1.0f, u;
@@ -288,10 +313,14 @@ void noel_render(int32_t *lr, uint32_t n, float gain)
     if (pl.stop_req) {
         pl.stop_req = 0;
         pl.running = 0;
+        pl.count = 0;
+        noel.count = 0;
         noel.playing = 0;
         all_release();
     }
     if (pl.start_req) {
+        pl.count = pl.start_req == 2u ? COUNT_S * COUNT_FS : 0u;
+        noel.count = pl.count ? COUNT_S : 0u;
         pl.start_req = 0;
         all_release();
         pl.s = &SONGS[noel.song % NSONGS];
@@ -321,7 +350,9 @@ void noel_render(int32_t *lr, uint32_t n, float gain)
     for (i = 0; i < n; i++) {
         float L = 0.0f, R = 0.0f, wl, wr;
         uint32_t rd;
-        if (pl.running) {
+        if (pl.count) {
+            count_tick();
+        } else if (pl.running) {
             pl.tick_pos -= 1.0f;
             if (pl.tick_pos <= 0.0f) {
                 pl.tick_pos += tick_len;
