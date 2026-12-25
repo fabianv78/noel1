@@ -10,6 +10,7 @@
  *                   lights up on the keys)             K4         ECHO
  *   REC             the song from the beginning        ARP        the same after a count-in: 3, 2, 1
  *   SAVE            keep the settings                  HOME       stop
+ *   GLO             the Bluetooth page: PRESET or SELECT chooses a speaker, SEL connects, GLO or HOME leaves
  */
 #include "fastmath.h"
 #include "dsp/noel_dsp.h"
@@ -25,7 +26,8 @@ typedef struct {
     uint8_t song, sound, backing, echo;  /* backing, echo: 0 .. 20 */
     int8_t key;                          /* -6 .. +6 */
     uint8_t tempo;                       /* 10 .. 30: x 5 % */
-    uint8_t mode, rsv;
+    uint8_t mode;
+    uint8_t bt;                          /* Bluetooth on (0 in the settings saved before it existed) */
 } set_t;
 static set_t set, saved;
 static volatile uint8_t panic;
@@ -49,6 +51,7 @@ static void set_defaults(void)
     set.key = 0;
     set.tempo = 20;
     set.mode = M_ALL;
+    set.bt = 0;
 }
 
 static void set_check(void)
@@ -60,6 +63,7 @@ static void set_check(void)
     set.key = (int8_t)clamp(set.key, -6, 6);
     set.tempo = (uint8_t)clamp(set.tempo, 10, 30);
     set.mode %= NMODES;
+    set.bt = set.bt == 1u;
 }
 
 static int dirty(void)
@@ -82,8 +86,28 @@ void app_init(void)
     apply();
 }
 
+int app_bt_on(void) { return set.bt; }
+
+/* MIDI in (Bluetooth or USB): the notes go to the UI, which plays them as it does the keys (noel_key has one writer) */
+#define MQN 32u
+static volatile uint32_t mq_w, mq_r;
+static volatile uint16_t mq[MQN];        /* note, + 256 for a note on */
+static void midi_in(void)
+{
+    uint32_t pkt;
+    int port;
+    while (plat_midi_in(&pkt, &port)) {
+        uint32_t st = pkt >> 8 & 0xF0u, note = pkt >> 16 & 0x7Fu, w = mq_w;
+        if ((st != 0x90u && st != 0x80u) || w - mq_r >= MQN)
+            continue;
+        mq[w % MQN] = (uint16_t)(note + (st == 0x90u && pkt >> 24 ? 256u : 0u));
+        mq_w = w + 1u;
+    }
+}
+
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
+    midi_in();
     if (panic) {
         uint32_t i;
         for (i = 0; i < 2u * n; i++)
@@ -106,6 +130,12 @@ static struct {
     uint32_t msg_until;
     uint32_t btn, keys;
     uint8_t r_head, r_scene, r_ctl;
+    uint8_t bt_page, bt_sel;             /* the Bluetooth page is up; its chosen row */
+    uint8_t bt_boot;                     /* power-on: the last speaker is still to be called */
+    uint8_t bt_was;                      /* PLAT_BTA_* at the last frame */
+    uint8_t bt_rows_was;
+    uint8_t bt_next;                     /* what follows once the link is let go: BT_* */
+    char bt_name[17];                    /* BT_CONNECT: the speaker */
     uint32_t turned_at[4];
     uint32_t scene_at, last_ms;
     int32_t shown_sec;
@@ -268,6 +298,189 @@ static void ctl_turn(uint32_t k, int32_t e)
         app_say(CTL_NAME[k], t);
 }
 
+/* --------------------------------------------------------------- Bluetooth --- */
+/* the page's rows: the speakers it knows (the last one first), the new ones around, SEARCH AGAIN, TURN OFF */
+enum { R_KNOWN, R_FOUND, R_SEARCH, R_OFF };
+enum { BT_NOTHING, BT_SCAN, BT_CONNECT };
+static int same_text(const char *a, const char *b)
+{
+    while (*a && *a == *b)
+        a++, b++;
+    return *a == *b;
+}
+static uint32_t bt_rows(void)            /* how many */
+{
+    char n[17], k[17];
+    uint32_t c = 2;
+    int i, j;
+    for (i = 0; plat_bta_known(i, n); i++)
+        c++;
+    for (i = 0; plat_bta_found(i, n); i++) {
+        for (j = 0; plat_bta_known(j, k) && !same_text(n, k); j++)
+            ;
+        c += !plat_bta_known(j, k);
+    }
+    return c;
+}
+static int bt_row(uint32_t r, char *name, int *idx)   /* row r: what it is, its name, and its number for plat_bta_* */
+{
+    char k[17];
+    int i, j;
+    for (i = 0; plat_bta_known(i, name); i++)
+        if (r-- == 0u) {
+            *idx = i;
+            return R_KNOWN;
+        }
+    for (i = 0; plat_bta_found(i, name); i++) {
+        for (j = 0; plat_bta_known(j, k) && !same_text(name, k); j++)
+            ;
+        if (plat_bta_known(j, k))
+            continue;                    /* (listed above) */
+        if (r-- == 0u) {
+            *idx = i;
+            return R_FOUND;
+        }
+    }
+    *idx = 0;
+    name[0] = 0;
+    text_cat(name, r == 0u ? "SEARCH AGAIN" : "TURN OFF");
+    return r == 0u ? R_SEARCH : R_OFF;
+}
+static int bt_busy(void)                 /* a speaker connected, or on its way */
+{
+    int st = plat_bta_state();
+    return st == PLAT_BTA_PAGING || st == PLAT_BTA_LINKED || st == PLAT_BTA_SETUP || st == PLAT_BTA_STREAMING;
+}
+/* search, or connect to a speaker: a link there is let go first and bt_tick goes on once it is down. (Cut off instead,
+ * a speaker may not answer for a minute. The hang-up also clears a "no answer" from before) */
+static void bt_then(int next, const char *name)
+{
+    ui.bt_name[0] = 0;
+    text_cat(ui.bt_name, name);
+    ui.bt_next = (uint8_t)next;
+    ui.bt_sel = 0;                       /* (a speaker connected becomes the first row) */
+    plat_bta_hangup();
+}
+static void bt_go_on(void)
+{
+    char n[17];
+    int i, next = ui.bt_next;
+    if (next == BT_NOTHING || bt_busy() || plat_bta_state() == PLAT_BTA_REFUSED)
+        return;
+    ui.bt_next = BT_NOTHING;
+    if (next == BT_SCAN) {
+        plat_bta_scan(1);
+        return;
+    }
+    for (i = 0; plat_bta_known(i, n); i++)
+        if (same_text(n, ui.bt_name)) {
+            (void)plat_bta_reconnect(i);
+            return;
+        }
+    for (i = 0; plat_bta_found(i, n); i++)
+        if (same_text(n, ui.bt_name)) {
+            plat_bta_pick(i);
+            return;
+        }
+}
+static const char *bt_text(void)
+{
+    char n[17];
+    switch (plat_bta_state()) {
+    case PLAT_BTA_OFF:       return set.bt ? "STARTING" : "OFF";
+    case PLAT_BTA_SCANNING:  return "SEARCHING";
+    case PLAT_BTA_PAGING:
+    case PLAT_BTA_LINKED:
+    case PLAT_BTA_SETUP:     return "CONNECTING";
+    case PLAT_BTA_STREAMING: return "CONNECTED";
+    case PLAT_BTA_REFUSED:   return "REFUSED";
+    case PLAT_BTA_NO_LAST:
+    case PLAT_BTA_FAILED:    return "NO ANSWER";
+    default:                 return plat_bta_found(0, n) ? "CHOOSE ONE" : "NOTHING FOUND";
+    }
+}
+static void bt_say_row(void)             /* the chosen row, for a screen reader */
+{
+    char n[17];
+    int i;
+    (void)bt_row(ui.bt_sel, n, &i);
+    if (ann_on())
+        app_say("BLUETOOTH", n);
+}
+static void bt_open(int open)
+{
+    ui.bt_page = (uint8_t)open;
+    ui.bt_sel = 0;
+    ui.r_head = ui.r_scene = ui.r_ctl = 1;
+    if (!open) {
+        if (ui.bt_next == BT_SCAN)
+            ui.bt_next = BT_NOTHING;
+        plat_bta_scan(0);
+        return;
+    }
+    set.bt = 1;
+    plat_ble_enable(1);                  /* (bt_tick does the rest once the radio is up) */
+    if (plat_bta_state() != PLAT_BTA_OFF && !bt_busy())
+        bt_then(BT_SCAN, "");
+    if (ann_on())
+        app_say("BLUETOOTH", bt_text());
+}
+static void bt_press(void)               /* SEL on the page */
+{
+    char n[17];
+    int i, what = bt_row(ui.bt_sel, n, &i);
+    if (what == R_OFF) {
+        ui.bt_next = BT_NOTHING;
+        plat_bta_on(0);
+        plat_ble_enable(0);
+        set.bt = 0;
+        bt_open(0);
+        app_say("BLUETOOTH", "OFF");
+    } else if (plat_bta_state() == PLAT_BTA_OFF) {
+        return;                          /* (still starting) */
+    } else if (what == R_SEARCH) {
+        bt_then(BT_SCAN, "");            /* (it can't search beside a link) */
+    } else if (what == R_KNOWN && i == 0 && bt_busy()) {
+        ui.bt_next = BT_NOTHING;
+        plat_bta_hangup();
+        app_say("DISCONNECT", "");
+    } else {
+        bt_then(BT_CONNECT, n);
+        app_say("CONNECT", n);
+    }
+    ui.r_scene = 1;
+}
+static void bt_tick(void)                /* every frame */
+{
+    uint32_t rows;
+    int st;
+    char n[17];
+    if (set.bt && plat_bta_state() == PLAT_BTA_OFF && plat_ble_state() == BLE_READY) {
+        plat_bta_on(1);                  /* the radio is up. (After a crash of it, it isn't started at power-on) */
+        if (ui.bt_page)
+            plat_bta_scan(1);
+        else if (ui.bt_boot)
+            (void)plat_bta_reconnect(0);
+        ui.bt_boot = 0;
+    }
+    bt_go_on();
+    st = plat_bta_state();
+    if (st != ui.bt_was) {
+        if (st == PLAT_BTA_STREAMING)
+            app_say("SPEAKER", plat_bta_known(0, n) ? n : "CONNECTED");
+        else if (ui.bt_was == PLAT_BTA_STREAMING && set.bt)
+            app_say("SPEAKER", "DISCONNECTED");
+        ui.bt_was = (uint8_t)st;
+        ui.r_head = 1;
+    }
+    rows = bt_rows();
+    if (rows != ui.bt_rows_was) {        /* the list grew or shrank: the choice stays on it */
+        ui.bt_rows_was = (uint8_t)rows;
+        if (ui.bt_sel >= rows)
+            ui.bt_sel = (uint8_t)(rows - 1u);
+    }
+}
+
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), pressed = btn & ~ui.btn, k;
@@ -285,7 +498,13 @@ static void input(void)
         play(P_COUNT);
         app_say("COUNT-IN", cur_song()->title);
     }
-    if (pressed >> B_HOME & 1u && noel.playing) {
+    if (pressed >> B_GLO & 1u)
+        bt_open(!ui.bt_page);
+    if (pressed >> B_SEL & 1u && ui.bt_page)
+        bt_press();
+    if (pressed >> B_HOME & 1u && ui.bt_page) {
+        bt_open(0);
+    } else if (pressed >> B_HOME & 1u && noel.playing) {
         play(0);
         app_say("STOP", "");
     }
@@ -315,8 +534,22 @@ static void input(void)
             noel_key(53 + (int32_t)k, (int)now);
     }
 
+    while (mq_r != mq_w) {               /* and the notes from MIDI */
+        uint32_t m = mq[mq_r % MQN];
+        mq_r = mq_r + 1u;
+        noel_key((int32_t)(m & 127u), (int)(m >> 8));
+    }
+
     /* the encoders */
-    if ((e = plat_enc(EN_PRESET)) != 0)
+    e = plat_enc(EN_SELECT);
+    if (ui.bt_page) {
+        e += plat_enc(EN_PRESET);
+        if (e) {
+            ui.bt_sel = (uint8_t)clamp((int32_t)ui.bt_sel + e, 0, (int32_t)bt_rows() - 1);
+            ui.r_scene = 1;
+            bt_say_row();
+        }
+    } else if ((e = plat_enc(EN_PRESET)) != 0)
         song_to((int32_t)set.song + e, noel.playing);
     if ((e = plat_enc(EN_ALGO)) != 0) {
         char t[8];
@@ -347,6 +580,8 @@ static void lights(void)
         lit |= 1u << B_ARP;
     if (dirty())
         lit |= 1u << B_SAVE;
+    if (ui.bt_page || plat_bta_state() == PLAT_BTA_STREAMING)
+        lit |= 1u << B_GLO;
     if (noel.playing && (noel.beat & 1u))
         lit |= LED_PLAY_GREEN;
     dimb = ((1u << NB) - 1u) | (noel.playing ? LED_PLAY_GREEN : 0u);
@@ -387,6 +622,9 @@ static void draw_head(void)
         x = 232 - text_w(&FONT_XS, t);
         cv_text(x, 10, &FONT_XS, t, C_WHITE);
         cv_text(x - 4 - text_w(&FONT_XS, "TEMPO"), 10, &FONT_XS, "TEMPO", C_GRAY);
+        if (set.bt)                      /* Bluetooth is on; lit while a speaker plays */
+            cv_text(x - 14 - text_w(&FONT_XS, "TEMPO") - text_w(&FONT_XS, "BT"), 10, &FONT_XS, "BT",
+                    plat_bta_state() == PLAT_BTA_STREAMING ? C_HI : C_DIM);
     }
     if (noel.playing) {                  /* a small triangle at the left edge while it plays */
         int32_t r;
@@ -495,6 +733,29 @@ static void draw_scene(void)
     cv_blit(0, 30);
 }
 
+/* the Bluetooth page, in the night's place */
+#define BT_SHOWN 5u                      /* rows at once */
+static void draw_bt(void)
+{
+    char n[17];
+    const char *s = bt_text();
+    uint32_t r, rows = bt_rows(), top = ui.bt_sel >= BT_SHOWN ? ui.bt_sel - (BT_SHOWN - 1u) : 0u;
+    int idx, what;
+    cv_begin(240, SH, SKY);
+    cv_text(10, 4, &FONT_B, "BLUETOOTH", C_WHITE);
+    cv_text(230 - text_w(&FONT_XS, s), 8, &FONT_XS, s, plat_bta_state() == PLAT_BTA_STREAMING ? C_HI : GOLD);
+    for (r = top; r < rows && r < top + BT_SHOWN; r++) {
+        int32_t y = 26 + (int32_t)(r - top) * 18, sel = r == ui.bt_sel;
+        what = bt_row(r, n, &idx);
+        if (sel)
+            cv_rect(6, y, 228, 17, C_HI);
+        cv_text(12, y + 2, &FONT_XS, n, sel ? C_BLACK : what >= R_SEARCH ? RGB(150, 165, 200) : C_WHITE);
+        s = what == R_FOUND ? "NEW" : what == R_KNOWN && idx == 0 && plat_bta_state() == PLAT_BTA_STREAMING ? "ON" : "";
+        cv_text(228 - text_w(&FONT_XS, s), y + 2, &FONT_XS, s, sel ? C_BLACK : GOLD);
+    }
+    cv_blit(0, 30);
+}
+
 static void draw_ctl(void)
 {
     char t[16];
@@ -533,7 +794,8 @@ static void draw_ctl(void)
             cv_rect(x + 2, 56, wv, 4, lit ? C_WHITE : C_HI);
         }
     }
-    cv_text(8, 70, &FONT_XS, "REC: RESTART   ARP: COUNT-IN   SEQ: MODE", C_DIM);
+    cv_text(8, 70, &FONT_XS, ui.bt_page ? "PRESET: CHOOSE   SEL: CONNECT   GLO: BACK"
+                                        : "REC: RESTART   ARP: COUNT-IN   SEQ: MODE", C_DIM);
     cv_blit(0, 150);
 }
 
@@ -564,6 +826,7 @@ void app_ui_init(void)
     }
     for (i = 0; i < NFLAKES; i++)
         ui.fl[i].y = (int16_t)(rnd() % ((SH - 14) * 16u));
+    ui.bt_boot = set.bt;
     ui.shown_sec = -1;
     ui.last_ms = plat_ms();
     ui.r_head = ui.r_scene = ui.r_ctl = 1;
@@ -574,6 +837,7 @@ void app_frame(void)
     static uint32_t lit_until, msg_on;
     uint32_t now = plat_ms(), k;
     input();
+    bt_tick();
     speak();
     lights();
     if (noel.ended) {                    /* a song played to its end: the next, again, or stop */
@@ -623,7 +887,10 @@ void app_frame(void)
     }
     if (ui.r_scene) {
         ui.r_scene = 0;
-        draw_scene();
+        if (ui.bt_page)
+            draw_bt();
+        else
+            draw_scene();
     }
     if (ui.r_ctl) {
         ui.r_ctl = 0;
@@ -652,6 +919,14 @@ int app_expect(const char *what, int *got)
         *got = dirty();
     else if (!strcmp(what, "note"))
         *got = noel.mel_note;
+    else if (!strcmp(what, "bt"))
+        *got = set.bt;
+    else if (!strcmp(what, "bt_page"))
+        *got = ui.bt_page;
+    else if (!strcmp(what, "bt_sel"))
+        *got = ui.bt_sel;
+    else if (!strcmp(what, "bt_rows"))
+        *got = (int)bt_rows();
     else if (!strcmp(what, "tick"))
         *got = (int)noel.tick;
     else

@@ -13,8 +13,11 @@
 
 /* the store: the settings and the panel calibration (the platform's). The settings are at 0xDA000, not the usual
  * 0xFC000: GOA-1 keeps its grooves there, and a SAVE here would overwrite them */
-enum { OBJ_SET, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xDA000u, 0xDC000u}
+enum { OBJ_SET, OBJ_PANEL, OBJ_BLE, OBJ_NOBJ };   /* OBJ_BLE: Bluetooth's address and the speakers it knows */
+#define APP_STORE_MAP {0xDA000u, 0xDC000u, 0xDE000u}
+
+#define APP_BLE_AT_BOOT (app_bt_on())    /* Bluetooth at power-on: as the settings were saved (off by default) */
+int app_bt_on(void);
 
 /* the contract: the platform calls these */
 void app_init(void);                     /* boot: the engine, then the saved settings (or the defaults) */

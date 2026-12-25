@@ -65,10 +65,27 @@ Each song plays twice through or more (verse and chorus where it has them).
 | K4 ECHO | the echo |
 | keys | play along in the same sound; the melody's note lights up on the key to press |
 | SAVE | keep the settings (song, sound, tempo, key, ...) for the next start; lit when something changed |
+| GLO | the Bluetooth page (below) |
 | HOME | stop |
 | MASTER | volume |
 
-## Build and install
+## Bluetooth
+
+NOEL-1 can play through a Bluetooth speaker or headphones. Bluetooth is off until you first press GLO.
+
+1. Put the speaker into pairing mode and press GLO: NOEL-1 searches for about ten seconds and lists what it finds.
+2. Turn PRESET (or SELECT) to choose the speaker and press SEL to connect. SEL on the connected speaker disconnects it.
+3. GLO or HOME goes back to the song. BT at the top of the screen is lit while a speaker plays.
+
+It remembers four speakers. Press SAVE with Bluetooth on, and it connects to the last one at every power-on. TURN OFF,
+the last row of the page, switches Bluetooth off (SAVE keeps that too).
+
+While a speaker plays, the FM-1's own output is silent. The sound arrives 0.15 to 0.3 seconds late, as Bluetooth audio
+does: good for listening and singing along, but the lights on the keys run ahead of it, and playing along feels late.
+
+With Bluetooth on, a computer or a phone can also connect to the FM-1 as a Bluetooth MIDI device; the notes it sends
+play along in the song's sound (notes over USB MIDI do too).
+
 
 The build tool is fm1-base's `tools/build.py`. Put this folder next to a checkout of fm1-base, or of
 [GOA-1](https://github.com/fabianv78/goa1), which contains a copy of it; the commands below use `goa1`. Set that

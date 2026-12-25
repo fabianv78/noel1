@@ -5,6 +5,10 @@ usb_manufacturer = "NOEL-1"
 usb_product = "NOEL-1 FM-1"
 o2 = ["dsp/noel_dsp.c"]        # the sound engine, compiled apart at -O2
 words = "words.tsv"
+ble = true                     # Bluetooth, on fm1-base's own stack (no JieLi library): MIDI in from a computer or a phone,
+ble_stack = "own"
+bt_audio = true                # and the sound out to a speaker or headphones (A2DP)
+bt_audio_sim = true            # the simulator has a stand-in for it (tests/bluetooth.txt)
 gen = ["tools/make_title_font.py {gen}/title_font.h"]   # the titles' font, with the umlauts
 # the site and firmware.json (only needed for a release build: tools/build.py noel1 --release X.Y)
 tagline = "thirty-three Christmas carols to play and play along"

@@ -1,0 +1,110 @@
+# The Bluetooth page, on the simulator's stand-in for the radio (bta: 0 off, 1 searching, 2 found, 7 streaming, 10 no answer)
+wait 1500
+expect bt 0
+expect bta 0
+expect dirty 0
+shot main_off.png
+bta add KITCHEN
+bta add HEADPHONES
+# GLO: Bluetooth on, it searches; the two devices, SEARCH AGAIN and TURN OFF
+tap GLO
+wait 100
+expect bt_page 1
+expect bt 1
+wait 1200
+expect bta 1
+wait 1200
+expect bta 2
+expect bt_rows 4
+shot found.png
+# PRESET chooses here, not the song; SEL connects, and the device is the first row
+turn PRESET 1
+expect bt_sel 1
+expect song 0
+tap SEL
+wait 100
+shot connecting.png
+wait 500
+expect bta 7
+expect bta_known 1
+expect bt_sel 0
+wait 1200
+shot connected.png
+# HOME leaves the page and doesn't stop the song
+tap PLAY
+wait 100
+tap HOME
+expect bt_page 0
+expect playing 1
+expect bta 7
+wait 1500
+shot playing.png
+turn PRESET 1
+expect song 1
+# saved: at power-on the last speaker is back by itself
+tap SAVE
+wait 60
+expect dirty 0
+reboot
+wait 2500
+expect bt 1
+expect bta 7
+# the speaker goes away; the FM-1 carries on
+bta drop HEADPHONES
+wait 100
+expect bta 10
+tap PLAY
+wait 100
+expect playing 1
+tap PLAY
+wait 100
+# SEL on the connected speaker disconnects it
+bta add HEADPHONES
+tap GLO
+wait 1200
+tap SEL
+wait 600
+expect bta 7
+tap SEL
+wait 100
+expect bta >7
+# (the FM-1 itself says 2, found, after a hang-up; the stand-in keeps 10)
+# connected again, then straight to the other speaker: it is the first row now
+tap SEL
+wait 600
+expect bta 7
+tap OCT+
+turn PRESET 1
+tap SEL
+wait 1500
+expect bta 7
+expect bta_known 2
+expect bt_sel 0
+shot two.png
+# SEARCH AGAIN while connected lets it go and searches
+turn PRESET 2
+tap SEL
+wait 200
+expect bta 1
+wait 1200
+expect bt_rows 4
+# a note over Bluetooth MIDI plays
+ble connect
+wait 100
+peakreset
+midi BLE 90 45 64
+wait 400
+midi BLE 80 45 00
+expect peak_db_max >-40
+# TURN OFF, the last row
+turn PRESET 9
+tap SEL
+wait 100
+expect bt 0
+expect bta 0
+expect bt_page 0
+# and on again
+tap GLO
+wait 2500
+expect bt 1
+expect bta 2
