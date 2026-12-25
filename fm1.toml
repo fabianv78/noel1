@@ -11,9 +11,9 @@ bt_audio = true                # and the sound out to a speaker or headphones (A
 bt_audio_sim = true            # the simulator has a stand-in for it (tests/bluetooth.txt)
 gen = ["tools/make_title_font.py {gen}/title_font.h"]   # the titles' font, with the umlauts
 # the site and firmware.json (only needed for a release build: tools/build.py noel1 --release X.Y)
-tagline = "thirty-three Christmas carols to play and play along"
+tagline = "thirty-three Christmas carols to play and play along, also through a Bluetooth speaker"
 licence = "MPL-2.0"
-description = "A Christmas song player: thirty-three public-domain carols, thirteen of them with German titles, with melody and accompaniment, in five sounds (music box, e-piano, bells, organ, chiptune), with tempo, key and echo. The melody lights up on the keys, so you can play along. Snow falls on the screen."
+description = "A Christmas song player: thirty-three public-domain carols, thirteen of them with German titles, with melody and accompaniment, in five sounds (music box, e-piano, bells, organ, chiptune), with tempo, key and echo. The melody lights up on the keys, so you can play along. It plays through a Bluetooth speaker or headphones too. Snow falls on the screen."
 tags = ["fm", "arranger"]
 author = "fabianv78"
 repo = "https://github.com/fabianv78/noel1"
